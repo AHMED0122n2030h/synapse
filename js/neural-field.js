@@ -20,7 +20,8 @@
       }
       for (let i = 0; i < n; i++) {
         const c = i % k;
-        F.nodes.push({ x: Math.random() * W, y: Math.random() * H, vx: 0, vy: 0, c, r: 0.8 + Math.random() * 1.6, p: Math.random() * 6.28 });
+        const R = Math.min(W, H) * (0.1 + Math.random() * 0.2), a0 = Math.random() * 6.283;
+        F.nodes.push({ x: Math.random() * W, y: Math.random() * H, vx: 0, vy: 0, c, r: 0.8 + Math.random() * 1.6, p: Math.random() * 6.28, R, a0, sp: (0.05 + Math.random() * 0.12) * (Math.random() < 0.5 ? -1 : 1), sq: 0.55 + Math.random() * 0.45 });
       }
       opts.onStats && opts.onStats({ nodes: n });
     }
@@ -47,8 +48,11 @@
         for (let i = 0; i < nodes.length; i++) {
           const n = nodes[i], c = F.clusters[n.c];
           const pull = (0.00035 + act * 0.0008) * (SYN.reduced ? 0 : 1);
-          n.vx += (c.x - n.x) * pull + Math.cos(t * 0.6 + n.p) * 0.01;
-          n.vy += (c.y - n.y) * pull + Math.sin(t * 0.7 + n.p) * 0.01;
+          // each node orbits its cluster centre at its own radius, so clusters stay open clouds and never collapse
+          const ang = n.a0 + t * n.sp * (1 + act), rr = n.R * (1 + 0.25 * Math.sin(t * 0.5 + n.p));
+          const tx = c.x + Math.cos(ang) * rr, ty = c.y + Math.sin(ang) * rr * n.sq;
+          n.vx += (tx - n.x) * (0.012 + act * 0.01) * (SYN.reduced ? 1 : 1) + Math.cos(t * 0.6 + n.p) * 0.01;
+          n.vy += (ty - n.y) * (0.012 + act * 0.01) + Math.sin(t * 0.7 + n.p) * 0.01;
           if (lp.active) {
             const dx = n.x - lp.x, dy = n.y - lp.y, d2 = dx * dx + dy * dy;
             if (d2 < 22000 && d2 > 1) {
@@ -56,7 +60,7 @@
               n.vx += (dx / d) * f; n.vy += (dy / d) * f;
             }
           }
-          n.vx *= 0.94; n.vy *= 0.94;
+          n.vx *= 0.82; n.vy *= 0.82;
           n.x += n.vx * (1 + act); n.y += n.vy * (1 + act);
           if (n.x < -10) n.x = w + 10; else if (n.x > w + 10) n.x = -10;
           if (n.y < -10) n.y = h + 10; else if (n.y > h + 10) n.y = -10;
