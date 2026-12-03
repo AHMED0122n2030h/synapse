@@ -7,7 +7,7 @@
   // Hero intelligence field
   const mobile = window.innerWidth < 700;
   SYN.heroField = SYN.NeuralField($('heroField'), {
-    density: mobile ? 9000 : 6200, max: 340, bias: mobile ? 0.55 : 0.68, clusters: 6, link: mobile ? 95 : 120,
+    density: mobile ? 3600 : 6200, max: 340, bias: mobile ? 0.55 : 0.68, clusters: 6, link: mobile ? 95 : 120,
     onStats(s) { if (s.nodes != null) $('nodeCount').textContent = s.nodes; if (s.state) $('fieldState').textContent = s.state; }
   });
   SYN.observeResize($('heroField'));
