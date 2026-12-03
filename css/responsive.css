@@ -17,6 +17,7 @@
   .hero-meta{display:none}
 }
 @media (max-width:560px){
+  .hero-canvas{opacity:.5}
   .hero-title{font-size:clamp(2.6rem,15vw,5rem)}
   .uc-grid{grid-template-columns:1fr}
   .dash-grid{grid-template-columns:1fr}
